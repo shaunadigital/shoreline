@@ -6,12 +6,16 @@ import { shade } from './shading.js';
 // Paint and decals (2026-11-12): rewards for playing. Each secret found unlocks a paint color, finding all
 // four unlocks one more, a finished lap of the circuit unlocks a race number on the rear fenders and a strike at
 // bowling unlocks a hibiscus on the hood. The paint button (🎨) opens a panel to pick; locked ones say how to
-// earn them. Typing "aloha" still changes the paint, now through the colors unlocked so far.
+// earn them. Typing "aloha" still changes the paint, now through the colors unlocked so far (on touch screens,
+// tapping the logo five times, 2026-12-10).
 // The choice is kept in localStorage `shoreline.garage`.
+
+// Touch screens get their own hint for the aloha paint (secrets.js: five taps on the logo)
+const TOUCH = typeof matchMedia === 'function' && matchMedia('(hover: none) and (pointer: coarse)').matches;
 
 export const PAINTS = [
   { id: 'coral', name: 'Coral', color: null, how: '' },
-  { id: 'teal', name: 'Lagoon', color: '#26b7b1', secret: 'aloha', how: 'Type the island greeting' },
+  { id: 'teal', name: 'Lagoon', color: '#26b7b1', secret: 'aloha', how: TOUCH ? 'Tap the logo five times' : 'Type the island greeting' },
   { id: 'sun', name: 'Sunshine', color: '#ffc43d', secret: 'falls', how: 'Find what hides behind the falls' },
   { id: 'pink', name: 'Hibiscus', color: '#ff8fb8', secret: 'sky', how: 'Grab the shell in the sky' },
   { id: 'lilac', name: 'Jacaranda', color: '#a98cff', secret: 'wave', how: 'Catch a wave at full speed' },

@@ -50,6 +50,12 @@ kbd { font: 700 11px/1 'DM Sans', sans-serif; background: rgba(59, 42, 30, 0.1);
 #hud button, .hud-panel { pointer-events: auto; }
 .brand { position: absolute; top: 12px; left: 14px; line-height: 0; }
 .brand img { width: 170px; height: auto; filter: drop-shadow(0 3px 6px rgba(80, 40, 10, .25)); }
+/* Five quick taps on the logo: the aloha secret on touch screens (2026-12-10); a small bounce from the second tap */
+.brand { pointer-events: auto; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.brand img { -webkit-user-drag: none; -webkit-touch-callout: none; }
+.brand.tap img { animation: brand-tap .28s ease-out; }
+@keyframes brand-tap { 40% { transform: scale(1.08) rotate(-3deg); } }
+@media (prefers-reduced-motion: reduce) { .brand.tap img { animation: none; } }
 .stats { position: absolute; top: 16px; right: 16px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; max-width: min(620px, calc(100vw - 220px)); }
 .stat { background: var(--glass); border-radius: 16px; padding: 9px 14px; min-width: 112px; display: grid; gap: 1px; box-shadow: 0 6px 18px rgba(120,60,20,.15); }
 .stat b { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--teal); }

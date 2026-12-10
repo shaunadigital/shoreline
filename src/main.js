@@ -1,5 +1,6 @@
 import './style.css';
 import * as THREE from 'three';
+import { trimShadows, warmUp } from './perf.js'; // first, so its faster matrix update covers every object
 import RAPIER from './rapier.js';
 import { buildTerrain, buildWater, heightAt, updateCaustics, updateWaterLight, addWaterGlow } from './terrain.js';
 import { updatePuddles } from './puddles.js';
@@ -308,7 +309,7 @@ async function start() {
   // The opening: only a lit circle around the car until the player starts, then the island spreads out
   const opening = new Opening(scene, spawn, 9.5, camOffset(1));
   patchScene(scene);
-  setProgress(1);
+  setProgress(0.95);
   game.begin = () => {
     if (game.started) return;
     game.started = true;
@@ -537,6 +538,10 @@ async function start() {
     debug.stats?.update();
     next();
   }
+  // Speed (perf.js, 2026-12-10): no shadows from tiny parts, and every shader built before Play
+  trimShadows(scene);
+  await warmUp({ renderer, scene, camera, fx, target: post.composer?.readBuffer ?? null });
+  setProgress(1);
   if (CAPTURE) captureDt = 1 / 30;
   frame();
   const captureFrame = (seconds, input, draw = true) => { captureDt = seconds; captureInput = input; captureDraw = draw; frame(); captureDraw = true; }; // draw false: advance without drawing (warm-ups)

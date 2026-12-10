@@ -21,7 +21,7 @@ const store = {
 const LIST = {
   falls: ['Secret: behind the falls', 'A golden tiki was hiding in the cave.'],
   sky: ['Secret: the sky shell', 'Boosted high enough to grab it.'],
-  aloha: ['Secret: aloha!', 'New paint. Type it again to change colors.'],
+  aloha: ['Secret: aloha!', 'New paint. Do it again to change colors.'],
   wave: ['Secret: wave rider', 'Caught a wave at full speed.'],
 };
 const PAINTS = ['#26b7b1', '#ffc43d', '#ff8fb8', '#a98cff', '#7ccf5a', null]; // null: back to the original coral
@@ -44,6 +44,17 @@ export class Secrets {
       if (e.repeat || e.key.length !== 1) return;
       this.typed = (this.typed + e.key.toLowerCase()).slice(-5);
       if (this.typed === 'aloha') { this.typed = ''; this.find('aloha'); this.repaint(); } // found first, so its paint is unlocked (garage.js)
+    });
+    // Phones and tablets have no keyboard (2026-12-10): five quick taps on the Shoreline logo do the same.
+    // The logo gives a little bounce from the second tap so it feels like something is happening.
+    const logo = document.querySelector('#hud .brand');
+    let taps = 0, lastTap = 0;
+    logo?.addEventListener('pointerdown', (e) => {
+      const now = e.timeStamp; // when the finger touched, not when the busy page got round to it
+      taps = now - lastTap < 700 ? taps + 1 : 1;
+      lastTap = now;
+      if (taps >= 2) { logo.classList.remove('tap'); void logo.offsetWidth; logo.classList.add('tap'); }
+      if (taps === 5) { taps = 0; this.find('aloha'); this.repaint(); }
     });
   }
 
