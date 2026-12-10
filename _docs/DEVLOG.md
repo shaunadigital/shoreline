@@ -677,3 +677,47 @@ Shauna: "Please update the project docs and close this session." Repo clean and 
 ### "How I made it" page (`public/making.html`, images in `public/making/`)
 
 - Written for a recruiter or anyone curious, in Shauna's article voice: opens on arriving at night, then one section per part of the work (the plan, the art, the light, the water, reactions, animals, speed, testing) with screenshots from this session, and the trailer at the top. Linked from the start screen and the "?" panel ("How I made it"). It credits Bruno Simon's portfolio for the feel, as the project rules ask.
+
+## Session 11: speed check, faster frames and loading, aloha on phones (2026-12-10)
+
+**What Shauna asked.** "Can you review my game and tell me how it could be improved in terms of speed and user experience, etc? Any repos or resources I can use to enhance/improve/optimize the graphics?" After the review, she said yes to the four low-risk speed fixes, yes to putting an island checklist and a settings menu on the next-session list, and yes to a phone way to the aloha secret.
+
+### The review (live site in Shauna's Chrome, M1 MacBook, 1739 x 1066 window)
+
+- Download is small: about 1.7 MB compressed in all (physics engine 504 KB, game code 428 KB, models 30 to 60 KB each). Not the problem.
+- Loading: the code was in at 1.6 s, but the models only started downloading at 4.8 s (they are asked for from inside the game code, after it has loaded and run). Play was ready at about 10 s even with everything cached.
+- Caching: every file came back `max-age=0, must-revalidate`, so each visit re-asked the server about all 46 files.
+- Frames: about 14 to 17 fps while driving at night (one reading was 60 with the car parked; measured while Chrome was being driven by Claude, so treat as a guide). Lowering the resolution and hiding the grass did not help, so the cost was not pixels: it was the number of things drawn. 1,936 objects, 1,256 meshes, 1,050 of them casting shadows, 356 draw calls per pass, about 1.74 million triangles, 106 shader programs. Sending the scene to the graphics card took about 15 ms of the main thread per frame; physics 2.6 ms; moving leaves 1.6 ms.
+- The worst single frame took over a second. In a headless test, the first explosion built 3 new shaders on the spot, confetti 2, rain 1, nightfall 5, dust 1: each one stalls a frame on a real graphics card.
+- Start screen: "click, tap or press any key" sits half under the big "Start" lettering in the sand, and the Play button already says it.
+- Most of the shadow casters were the wildlife: each animal is many small parts (crab eyes, claws and legs, butterfly wings, rooster legs) and every part drew its own shadow. 493 casters were under 0.3 units across, too small to see from the game camera.
+
+### What was built (`src/perf.js`, new)
+
+- **No shadows from tiny parts** (`trimShadows`, run once after everything is built): any mesh under 0.3 units across stops casting a shadow (`userData.keepShadow` keeps one if ever needed). Shadow casters 1,050 to 557; draw calls per frame (all passes, headless, 1280 x 800, day) 568 to about 360. Side by side screenshots before and after: car, tree, post and rope shadows unchanged.
+- **Every shader built behind the loading screen** (`warmUp`): every hidden object (night glows, rain, the lighthouse beam and the rest) is shown for one compile, then each effect (explosion, confetti, firework, dust, splash) is set off out of sight, stepped through its life while compiling, and taken away. Two wrong turns on the way, both caught by counting shaders in a headless test:
+  - The effects' materials were disposed after the warm-up, and three.js deletes a shader as soon as no material uses it, which undid the work. Now the warm-up keeps those materials (`warmKeep`) and only takes the objects out of the scene.
+  - The first version compiled for the screen, but the game draws into the finishing passes' buffer, and three.js builds a slightly different shader for a buffer. Every event still built new shaders. Now the warm-up compiles into the same buffer (`post.composer.readBuffer`). After that, every event built 0 new shaders (before: 1 to 5 each).
+- **Matrices**: three.js rebuilds every object's position matrix every frame. `perf.js` replaces `Object3D.updateMatrix` with one that remembers the position, rotation and scale it last built from and skips the work when nothing changed. Anything that moves still updates the same frame. Measured directly: about a quarter less matrix time per update (0.315 ms to 0.2 to 0.25 ms headless). Smaller than the review's first guess (which double counted), kept because it is safe and helps most on phones.
+- **Models download from the start** (`vite.config.js`, plugin `preloadModels`): the built `index.html` gets a `<link rel="preload" as="fetch" crossorigin>` for each of the 39 models, so they come in alongside the game code.
+- **Caching** (`vercel.json`, new): `/assets/*` (file names change with every build) cached for a year, `immutable`; models, audio and the making page's media for an hour, then served from cache while checking for a newer copy for up to a week.
+
+### Aloha on phones (`src/secrets.js`, `src/garage.js`, `src/style.css`)
+
+- Five quick taps on the Shoreline logo in the HUD find the aloha secret and change the paint, the same as typing aloha. Taps count when they are under 0.7 s apart, timed by when the finger touched (`e.timeStamp`), not when a busy page handles the tap. From the second tap the logo gives a small bounce (off for reduced motion).
+- The paint panel's hint for Lagoon reads "Tap the logo five times" on touch screens and "Type the island greeting" elsewhere. The aloha toast now says "New paint. Do it again to change colors." so it fits both.
+- Tested on an emulated iPhone 13: four taps do nothing, the fifth finds the secret, five slow taps do nothing.
+
+### Result on the live site (Shauna's Chrome, same laptop and window, after the deploy)
+
+- Models start downloading at 0.6 s (was 4.8 s) and are all in by 3.5 s (was 10.1 s). Play ready at 7.6 s on a fresh load, 3.9 s on a repeat visit (45 of 48 files straight from the browser's cache). Cache headers come through shauna.digital as set.
+- Frame rate parked at night: a steady 45 to 46 fps (was a steady 14 to 15). The same scripted drive: 46 fps average (read 7 before), worst frame 0.13 s (was 1 s), 0 shaders built during the drive.
+
+### Noticed, not changed
+
+- On an iPhone 13 sized screen (390 wide) the touch buttons run past the right edge: the gas button is cut off.
+- The sky shell still needs the boost key, which phones do not have.
+
+### Resources offered for the graphics
+
+pmndrs/postprocessing (merges the finishing passes into fewer full-screen passes; do not mix with the three.js EffectComposer), @three.ez/instanced-mesh (per-instance culling, LOD, sorting for transparency), @three.ez/batched-mesh-extensions (merging props with LOD and fast culling), three.js CSM (cascaded shadow maps: sharp near the car, cheap far away), detect-gpu (quality level by device), Spector.js (records one frame's draw calls), and later WebGPURenderer with TSL (the custom GLSL shaders would need rewriting).

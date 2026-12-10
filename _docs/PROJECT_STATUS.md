@@ -1,6 +1,6 @@
 # Shoreline: project status
 
-Last updated 2026-11-12, session 10 (the look, the car, wildlife, a trailer and a "How I made it" page).
+Last updated 2026-12-10, session 11 (speed: shaders built while loading, fewer shadow draws, models preloaded, caching; aloha on phones).
 
 This page is the current state. The full history (what was asked, decided and why, how it was built, wrong turns) is in `_docs/DEVLOG.md`.
 
@@ -12,6 +12,16 @@ A browser driving game and portfolio piece: drive a little coral off-roader arou
 - Repo: https://github.com/shaunadigital/shoreline (public, branch `main`)
 - Vercel project `shoreline` (team `shaunagits-projects`). Deploys go through the Vercel MCP `create_deployment` with `gitSource` pointing at the repo, then check the live bundle hash. The hub (repo `shaunagits/games`) mounts it at `/shoreline/` with one redirect and two rewrites in its `vercel.json`, and shows a Shoreline card (first, with the New sticker).
 - Who does what: Shauna makes all the art (concept images, then 3D in Blender, exported as .glb). Claude does code, integration, layout and deploys. Asset prompts and the pipeline are in `_docs/ASSET_PROMPTS.md`.
+
+## Where we left off (2026-12-10, session 11: speed and aloha on phones)
+
+Pushed to `main` and deployed. Session 11 in `_docs/DEVLOG.md` has the review numbers and how it was built.
+- **Speed** (`src/perf.js`): tiny parts (under 0.3 across) no longer cast shadows (casters 1,050 to 557, draw calls per frame about 568 to 360); every shader is built behind the loading screen, so explosions, confetti, rain and nightfall no longer stall a frame; objects that have not moved skip rebuilding their matrix.
+- **Loading** (`vite.config.js`, `vercel.json`): all 39 models start downloading from the page itself; built files cached for a year, models and audio for an hour plus a week of serving from cache while checking for updates.
+- **Aloha on phones**: five quick taps on the HUD logo (`src/secrets.js`); the paint panel hint says so on touch screens.
+
+**Waiting on Shauna (session 11)**
+- Play with `?debug` on the laptop and a phone and say how it feels now.
 
 ## Where we left off (2026-11-12, session 10: look, car, wildlife, trailer, "How I made it")
 
@@ -223,7 +233,8 @@ Everything below is pushed to `main`, deployed to production and copied to Shaun
 
 ## Next
 
-0. Wildlife is in (session 10). Possible next: animals in more places, seabirds landing on the pier, chickens following the car.
+0. Next session (Shauna, 2026-12-10): an **island checklist** (everything to find and do: bowling, shells, the race, golf, soccer, the treasure and the 4 secrets, with blanks for what is not found yet) and a **settings menu** (Quality: Auto, Low, High, next to volume; Auto picks by device and lowers the resolution when frames run slow). Also from the session 11 review: fix the start screen line under "Start", the touch buttons running off narrow phones (gas cut off on a 390 wide screen), a boost button or other way to the sky shell on phones, merge the finishing passes (pmndrs/postprocessing), merge static props (BatchedMesh) and cascaded shadows.
+0b. Wildlife is in (session 10). Possible next: animals in more places, seabirds landing on the pier, chickens following the car.
 1. Tune from Shauna's drive of the session 8 additions: rain, rainbow, surf, waterfall cliff, secrets, the amount of moving leaves.
 2. Phone check on a real device with `?debug` (phone layout fixed from the UX review on 2026-10-30).
 3. Achievements and reasons to keep playing (goals across the mini games, saved in localStorage, shown in a small panel).
@@ -234,7 +245,7 @@ Everything below is pushed to `main`, deployed to production and copied to Shaun
 
 - After a drive: anything to change about the rain, rainbow, surf, waterfall cliff or secrets?
 - The amount of moving leaves: too many, too few or about right?
-- A phone way to find the aloha secret (for example tapping the logo five times)?
+- A phone way to reach the sky shell (it needs the boost key; phones have no boost button)?
 
 ## Known notes
 
