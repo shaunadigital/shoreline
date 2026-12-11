@@ -713,10 +713,14 @@ Shauna: "Please update the project docs and close this session." Repo clean and 
 - Models start downloading at 0.6 s (was 4.8 s) and are all in by 3.5 s (was 10.1 s). Play ready at 7.6 s on a fresh load, 3.9 s on a repeat visit (45 of 48 files straight from the browser's cache). Cache headers come through shauna.digital as set.
 - Frame rate parked at night: a steady 45 to 46 fps (was a steady 14 to 15). The same scripted drive: 46 fps average (read 7 before), worst frame 0.13 s (was 1 s), 0 shaders built during the drive.
 
-### Noticed, not changed
+### Phone controls: fit on narrow screens, and a boost button
 
-- On an iPhone 13 sized screen (390 wide) the touch buttons run past the right edge: the gas button is cut off.
-- The sky shell still needs the boost key, which phones do not have.
+Shauna: "1 - Yes please. 2 - As you recommend please." (fix the controls running off narrow phones; a phone way to the sky shell, which needed the boost key).
+
+- **The problem**: the touch controls were one row, steering on the left and horn, jump, reverse and gas on the right, about 410 px wide. On a 390 wide phone the gas button was cut off at the right edge.
+- **New layout** (`index.html`, `src/style.css`): steering and a small horn on the left; on the right a 2 by 2 grid with jump and boost on top and reverse and gas below, so gas stays in the corner under the thumb. On screens 360 wide or less the buttons shrink from 58 to 52 px and the bottom row of buttons (?, paint, sound, volume, Respawn) tightens its gaps, which had also run off a 320 wide screen. On phones the race timer moved up above the controls.
+- **Boost button** (⚡, dark button so the yellow bolt reads): it is gas plus boost (`touch.boost` in `readInput`, `src/main.js`), so one thumb can hold it; the help panel lists it. This is the phone way to the sky shell, and boost everywhere else too. Recommended over a phone-only trick because it gives phone players the same car as keyboard players.
+- **Checked** on emulated phones 320, 360, 375, 390 and 430 wide: no button off screen, no two buttons overlapping. Holding the boost button for 1.5 s from a stop: 23.7 against 15.2 on gas alone.
 
 ### Resources offered for the graphics
 

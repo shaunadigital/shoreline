@@ -210,7 +210,7 @@ async function start() {
 
   // ---------- Input ----------
   const keys = new Set();
-  const touch = { left: false, right: false, gas: false, rev: false, jump: false, brake: false };
+  const touch = { left: false, right: false, gas: false, rev: false, jump: false, brake: false, boost: false };
   addEventListener('keydown', (e) => {
     keys.add(e.code);
     if (e.code === 'KeyR') car.rightUp();
@@ -222,11 +222,11 @@ async function start() {
   const has = (...c) => c.some((k) => keys.has(k));
   const idle = { throttle: 0, steer: 0, brake: false, jump: false, boost: false };
   const readInput = () => (!game.started ? idle : {
-    throttle: (has('KeyW', 'ArrowUp') || touch.gas ? 1 : 0) - (has('KeyS', 'ArrowDown') || touch.rev ? 1 : 0),
+    throttle: (has('KeyW', 'ArrowUp') || touch.gas || touch.boost ? 1 : 0) - (has('KeyS', 'ArrowDown') || touch.rev ? 1 : 0), // the touch boost button is gas plus boost, so one thumb can hold it
     steer: (has('KeyA', 'ArrowLeft') || touch.left ? 1 : 0) - (has('KeyD', 'ArrowRight') || touch.right ? 1 : 0),
     brake: has('KeyB', 'ControlLeft', 'ControlRight') || touch.brake,
     jump: has('Space') || touch.jump,
-    boost: has('ShiftLeft', 'ShiftRight'),
+    boost: has('ShiftLeft', 'ShiftRight') || touch.boost,
   });
   // Any key (or a click or tap on the intro) starts the game once it has loaded
   addEventListener('keydown', (e) => { if (!game.started && game.ready && !e.metaKey && !e.ctrlKey) game.begin(); });

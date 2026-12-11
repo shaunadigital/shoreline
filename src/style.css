@@ -98,12 +98,18 @@ kbd { font: 700 11px/1 'DM Sans', sans-serif; background: rgba(59, 42, 30, 0.1);
 .touch { display: none; }
 @media (hover: none) and (pointer: coarse) {
   .touch { display: flex; position: absolute; left: max(16px, env(safe-area-inset-left)); right: max(16px, env(safe-area-inset-right)); bottom: calc(max(18px, env(safe-area-inset-bottom)) + 58px); justify-content: space-between; }
-  .pad { display: flex; gap: 10px; }
+  /* Steering and horn on the left; jump and boost above reverse and gas on the right, so the controls fit a
+     narrow phone (2026-12-10: the old single row was about 410 px wide and cut the gas button off at 390) */
+  .touch { align-items: flex-end; }
+  .pad { display: flex; gap: 10px; align-items: flex-end; }
+  .pad.drive { display: grid; grid-template-columns: repeat(2, 58px); gap: 10px; }
   .pad button { pointer-events: auto; width: 58px; height: 58px; border-radius: 50%; border: 0; background: var(--glass); font-size: 22px; color: var(--ink); box-shadow: 0 6px 18px rgba(120,60,20,.2); touch-action: none; user-select: none; -webkit-user-select: none; }
   .pad button.on { background: white; transform: scale(.94); }
   .pad .gas { background: var(--coral-button); color: white; }
   .pad .jump { background: var(--teal); color: white; }
-  .pad .horn { width: 44px; height: 44px; font-size: 17px; align-self: flex-end; }
+  .pad .boost { background: var(--ink); }
+  .pad .boost.on { background: #5a4331; }
+  .pad .horn { width: 44px; height: 44px; font-size: 17px; }
   .actions > button kbd, .keys, .help-keys { display: none !important; }
   .help-touch { display: block !important; }
   .dash { display: none; }
@@ -119,6 +125,18 @@ kbd { font: 700 11px/1 'DM Sans', sans-serif; background: rgba(59, 42, 30, 0.1);
   .stat .v { font-size: 16px; }
   .stat .s { display: none; }
   #toast { top: 30vh; }
+}
+/* Phones: the race timer sits above the touch controls, and the controls shrink a little on the narrowest screens */
+@media (hover: none) and (pointer: coarse) and (max-width: 600px) {
+  #race { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 210px); }
+}
+@media (hover: none) and (pointer: coarse) and (max-width: 360px) {
+  .pad { gap: 8px; }
+  .pad.drive { grid-template-columns: repeat(2, 52px); gap: 8px; }
+  .pad button { width: 52px; height: 52px; font-size: 20px; }
+  .pad .horn { width: 40px; height: 40px; font-size: 15px; }
+  .actions { gap: 6px; }
+  .actions button { padding: 9px 12px; }
 }
 
 /* Keyboard focus and reduced motion */

@@ -57,7 +57,7 @@
           <p class="help-keys"><kbd>H</kbd> <span>horn</span></p>
           <p class="help-keys"><kbd>M</kbd> <span>mute</span></p>
           <p class="help-keys">Drag <span>look around</span></p>
-          <p class="help-touch">◀ ▶ steer, ▲ gas, ▼ reverse, ⤒ jump, 📯 horn. Drag the scene to look around.</p>
+          <p class="help-touch">◀ ▶ steer, ▲ gas, ⚡ boost, ▼ reverse, ⤒ jump, 📯 horn. Drag the scene to look around.</p>
           <p class="help-links"><a href="https://shauna.digital/games/">More games</a><a href="#feedback" data-feedback>Feedback</a><a href="./making.html">How I made it</a><a href="https://shauna.dev">Made by Shauna</a></p>
         </div>
       </div>
@@ -75,13 +75,14 @@
       <button id="reset">Respawn<kbd>R</kbd></button>
     </div>
     <div class="touch" aria-hidden="true">
-      <div class="pad">
+      <div class="pad steer">
         <button data-touch="left" aria-label="Steer left">◀</button>
         <button data-touch="right" aria-label="Steer right">▶</button>
-      </div>
-      <div class="pad">
         <button data-touch="horn" aria-label="Horn" class="horn">📯</button>
+      </div>
+      <div class="pad drive">
         <button data-touch="jump" aria-label="Jump" class="jump">⤒</button>
+        <button data-touch="boost" aria-label="Boost" class="boost">⚡</button>
         <button data-touch="rev" aria-label="Reverse">▼</button>
         <button data-touch="gas" aria-label="Gas" class="gas">▲</button>
       </div>

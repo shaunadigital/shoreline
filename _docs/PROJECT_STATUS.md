@@ -19,9 +19,10 @@ Pushed to `main` and deployed. Session 11 in `_docs/DEVLOG.md` has the review nu
 - **Speed** (`src/perf.js`): tiny parts (under 0.3 across) no longer cast shadows (casters 1,050 to 557, draw calls per frame about 568 to 360); every shader is built behind the loading screen, so explosions, confetti, rain and nightfall no longer stall a frame; objects that have not moved skip rebuilding their matrix.
 - **Loading** (`vite.config.js`, `vercel.json`): all 39 models start downloading from the page itself; built files cached for a year, models and audio for an hour plus a week of serving from cache while checking for updates.
 - **Aloha on phones**: five quick taps on the HUD logo (`src/secrets.js`); the paint panel hint says so on touch screens.
+- **Phone controls**: rearranged to fit narrow phones (steering and horn left; jump, boost, reverse and gas in a 2 by 2 grid right); new ⚡ boost button (gas plus boost), which also opens the sky shell to phone players.
 
 **Waiting on Shauna (session 11)**
-- Play with `?debug` on the laptop and a phone and say how it feels now.
+- Play with `?debug` on the laptop and a phone and say how it feels now, including the new phone controls and boost button.
 
 ## Where we left off (2026-11-12, session 10: look, car, wildlife, trailer, "How I made it")
 
@@ -233,7 +234,7 @@ Everything below is pushed to `main`, deployed to production and copied to Shaun
 
 ## Next
 
-0. Next session (Shauna, 2026-12-10): an **island checklist** (everything to find and do: bowling, shells, the race, golf, soccer, the treasure and the 4 secrets, with blanks for what is not found yet) and a **settings menu** (Quality: Auto, Low, High, next to volume; Auto picks by device and lowers the resolution when frames run slow). Also from the session 11 review: fix the start screen line under "Start", the touch buttons running off narrow phones (gas cut off on a 390 wide screen), a boost button or other way to the sky shell on phones, merge the finishing passes (pmndrs/postprocessing), merge static props (BatchedMesh) and cascaded shadows.
+0. Next session (Shauna, 2026-12-10): an **island checklist** (everything to find and do: bowling, shells, the race, golf, soccer, the treasure and the 4 secrets, with blanks for what is not found yet) and a **settings menu** (Quality: Auto, Low, High, next to volume; Auto picks by device and lowers the resolution when frames run slow). Also from the session 11 review: fix the start screen line under "Start", merge the finishing passes (pmndrs/postprocessing), merge static props (BatchedMesh) and cascaded shadows.
 0b. Wildlife is in (session 10). Possible next: animals in more places, seabirds landing on the pier, chickens following the car.
 1. Tune from Shauna's drive of the session 8 additions: rain, rainbow, surf, waterfall cliff, secrets, the amount of moving leaves.
 2. Phone check on a real device with `?debug` (phone layout fixed from the UX review on 2026-10-30).
@@ -245,7 +246,6 @@ Everything below is pushed to `main`, deployed to production and copied to Shaun
 
 - After a drive: anything to change about the rain, rainbow, surf, waterfall cliff or secrets?
 - The amount of moving leaves: too many, too few or about right?
-- A phone way to reach the sky shell (it needs the boost key; phones have no boost button)?
 
 ## Known notes
 
