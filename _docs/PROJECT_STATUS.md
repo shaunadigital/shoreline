@@ -15,7 +15,7 @@ A browser driving game and portfolio piece: drive a little coral off-roader arou
 
 ## Where we left off (2026-12-10, session 11: speed and aloha on phones)
 
-Pushed to `main` and deployed. Session 11 in `_docs/DEVLOG.md` has the review numbers and how it was built.
+Session closed 2026-12-10. Pushed to `main`, deployed to production, checked live and copied to Shauna's Desktop folder. Session 11 in `_docs/DEVLOG.md` has the review numbers and how it was built.
 - **Speed** (`src/perf.js`): tiny parts (under 0.3 across) no longer cast shadows (casters 1,050 to 557, draw calls per frame about 568 to 360); every shader is built behind the loading screen, so explosions, confetti, rain and nightfall no longer stall a frame; objects that have not moved skip rebuilding their matrix.
 - **Loading** (`vite.config.js`, `vercel.json`): all 39 models start downloading from the page itself; built files cached for a year, models and audio for an hour plus a week of serving from cache while checking for updates.
 - **Aloha on phones**: five quick taps on the HUD logo (`src/secrets.js`); the paint panel hint says so on touch screens.
@@ -262,6 +262,11 @@ Everything below is pushed to `main`, deployed to production and copied to Shaun
 - Every Blender export includes all scenes in the .blend: always run `tools/glb-clean.mjs` (it also compresses the model).
 - `src/rapier.js` imports `@dimforge/rapier3d/rapier_wasm3d.js` directly: without it the bundler drops the step that hooks up the WebAssembly and the game fails to load ("reading 'rawintegrationparameters_new'").
 - Shauna's Desktop folder `/Users/shauna/Desktop/claudecode/shoreline` is a plain copy, not a git checkout. Sessions work in a clone of the repo and copy changed files there after each push.
+- Speed helpers live in `src/perf.js` (session 11). It is imported first in `main.js` because it replaces `Object3D.updateMatrix` for every object (skips the work when position, rotation and scale are unchanged). Anything new that sets an object's `.matrix` by hand should also set `matrixAutoUpdate = false`, as three.js expects anyway.
+- New effects or anything shown later (night, rain, events): `warmUp` in `perf.js` builds their shaders during loading. A new effect type in `fx.js` should be added to the warm-up list, or its first appearance will stall a frame. Check with the shader count: `__shoreline.renderer.info.programs.length` should not grow during play.
+- Shader warm-up must compile into the finishing passes' buffer (`post.composer.readBuffer`), not the screen: three.js builds a different shader for a buffer, so compiling for the screen does nothing for the game.
+- Tiny parts (under 0.3 across) cast no shadow (`trimShadows`). If something small needs its shadow, set `userData.keepShadow = true` on the mesh.
+- Touch controls: steering and horn in `.pad.steer`, jump, boost, reverse and gas in the 2 by 2 `.pad.drive` grid. Check new touch buttons on emulated phones 320 to 430 wide; the old single row overflowed at 390.
 - Research behind the grass, leaf clumps, shading and camera: `_docs/findings/2026-10-26-reference-grass-trees-camera.md`.
 - `simulate()` steps the car, physics, bowling, shells, extras (explosives), the circuit and effects, but not the camera, grass, sound or the opening; drive into things with `car.reset(pos, yaw)` aimed at them, then `simulate()`.
 - The opening hides everything outside a circle until the player starts: headless checks that need the whole island must press a key or click `#play` first (`play.mjs` clicks it).

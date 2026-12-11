@@ -725,3 +725,13 @@ Shauna: "1 - Yes please. 2 - As you recommend please." (fix the controls running
 ### Resources offered for the graphics
 
 pmndrs/postprocessing (merges the finishing passes into fewer full-screen passes; do not mix with the three.js EffectComposer), @three.ez/instanced-mesh (per-instance culling, LOD, sorting for transparency), @three.ez/batched-mesh-extensions (merging props with LOD and fast culling), three.js CSM (cascaded shadow maps: sharp near the car, cheap far away), detect-gpu (quality level by device), Spector.js (records one frame's draw calls), and later WebGPURenderer with TSL (the custom GLSL shaders would need rewriting).
+
+### Moments worth writing about
+
+- The game felt slow, but the obvious suspects were wrong: lowering the resolution and hiding the grass changed nothing. The real cost was the number of separate things drawn, and most of those were tiny animal parts (crab eyes, butterfly wings) each drawing its own shadow. Turning off shadows nobody could see took shadow casters from 1,050 to 557.
+- The freezes came from shaders being built the first time an effect appeared. The fix took three tries, each caught by counting shaders in a test: build them during loading, keep them from being thrown away, and build them for the same off-screen buffer the game really draws into.
+- Result on the same laptop: about 3 times the frame rate at night (14 to 46 fps), no 1 second freezes, and a repeat visit ready in 3.9 s instead of about 10.
+- Phone players got the same car as keyboard players: a boost button, a layout that fits a 320 wide screen, and a hidden five-tap on the logo for the aloha secret.
+
+Session closed 2026-12-10. Everything pushed to `main` (last code commit dacaf0d), deployed to production, checked live on shauna.digital, and copied to Shauna's Desktop folder.
+
